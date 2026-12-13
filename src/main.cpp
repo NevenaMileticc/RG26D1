@@ -1,15 +1,14 @@
 // main.cpp - prozor, igracka petlja, unos i povezivanje svih modula
-#include <glad/glad.h>
+#include <glad/gl.h>
+#define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 #include <string>
 #include <vector>
 #include <cmath>
-#include <ctime>
 
 #include "math2d.h"     // V2, Col, osnovna geometrija
 #include "optics.h"     // ogledala, prizma, pracenje zraka
 #include "levels.h"     // nivoi i mete
-#include "generator.h"  // proceduralno generisanje nivoa posle nivoa 4
 #include "text.h"       // tekst od duzi
 #include "confetti.h"   // sistem cestica
 #include "gl_utils.h"   // ucitavanje sejdera
@@ -27,10 +26,10 @@ int main() {
     if (!win) { glfwTerminate(); return 1; }
     glfwMakeContextCurrent(win);
     glfwSwapInterval(1);
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) return 1;
+    if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress)) return 1;
 
-    GLuint prog  = makeProgram("shaders/basic.vert",    "shaders/basic.frag");
-    GLuint cprog = makeProgram("shaders/confetti.vert", "shaders/confetti.frag");
+    GLuint prog  = makeProgram("basic.vert",    "basic.frag");
+    GLuint cprog = makeProgram("confetti.vert", "confetti.frag");
 
     // kvad preko celog ekrana (dva trougla)
     float quad[] = { -1,-1,  1,-1,  1,1,   -1,-1,  1,1,  -1,1 };
@@ -105,8 +104,7 @@ int main() {
     }
 
     // ---- stanje igre ----
-    std::vector<Level> levels = makeLevels();             // 4 rucno napravljena nivoa
-    const unsigned sessionSeed = (unsigned)std::time(nullptr);   // svako pokretanje igre daje drugacije nivoe
+    std::vector<Level> levels = makeLevels();
     int levelIdx = 0;
     std::vector<Mirror> mirrors;
     Prism prism;
@@ -119,9 +117,6 @@ int main() {
     std::vector<Particle> particles;
 
     auto loadLevel = [&](int idx) {
-        // posle nivoa 4 igra sama generise nove (jednom po nivou, pa R vraca isti nivo)
-        while ((int)levels.size() <= idx)
-            levels.push_back(generateLevel(sessionSeed + 7919u * (unsigned)levels.size(), (int)levels.size() - 3));
         const Level& lv = levels[idx];
         mirrors = lv.mirrors; prism = lv.prism; targets = lv.targets;
         for (size_t i = 0; i < 4 * 3; i++) tgtCol[i] = 0.0f;
@@ -130,7 +125,7 @@ int main() {
             tgtCol[i*3+0] = c.r; tgtCol[i*3+1] = c.g; tgtCol[i*3+2] = c.b;
         }
         sel = -1; solved = false; dimAmt = 0.0f; particles.clear();
-        std::string t = "RG26D1 - Nivo " + std::to_string(idx + 1) + (idx >= 4 ? " (generisan)" : "");
+        std::string t = "RG26D1 - Nivo " + std::to_string(idx + 1);
         glfwSetWindowTitle(win, t.c_str());
     };
     loadLevel(levelIdx);
@@ -172,7 +167,7 @@ int main() {
         if (down && !prevDown) {
             if (solved) {
                 if (overBtn) {                           // dugme: sledeci nivo
-                    levelIdx++;
+                    levelIdx = (levelIdx + 1) % (int)levels.size();
                     loadLevel(levelIdx);
                 }
             } else {                                     // klik: izaberi najblizi objekat
@@ -258,8 +253,9 @@ int main() {
         int titleN = 0, btnN = 0;
         V2 titleBox_c = {0.0f, 0.35f}; float titleHW = 0.0f, titleHH = 0.0f;
         if (solved) {
-            std::string title = "NIVO RESEN";
-            std::string btn   = "NIVO " + std::to_string(levelIdx + 2);
+            bool last = (levelIdx == (int)levels.size() - 1);
+            std::string title = last ? "BRAVO" : "NIVO RESEN";
+            std::string btn   = "NIVO " + std::to_string(last ? 1 : levelIdx + 2);
             const float th = 0.22f;
             addText(ui, title, titleBox_c, th);
             titleN = (int)ui.size() / 4;

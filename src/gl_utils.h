@@ -1,6 +1,7 @@
 // gl_utils.h - ucitavanje i kompajliranje sejdera
 #pragma once
-#include <glad/glad.h>
+#include <glad/gl.h>
 
-// ucita, kompajlira i povezuje vertex i fragment sejder; pri gresci ispise log i izlazi
-GLuint makeProgram(const char* vertexPath, const char* fragmentPath);
+// ucita, kompajlira i povezuje vertex i fragment sejder (samo imena fajlova iz foldera shaders);
+// pri gresci ispise log i izlazi
+GLuint makeProgram(const char* vertexFile, const char* fragmentFile);

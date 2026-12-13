@@ -5,14 +5,20 @@
 #include <string>
 #include <cstdlib>
 
-static std::string readFile(const char* path) {
+// folder sa sejderima; CMake ga postavlja na apsolutnu putanju, pa igra radi iz bilo kog foldera
+#ifndef RG_SHADER_DIR
+#define RG_SHADER_DIR "shaders"
+#endif
+
+static std::string readFile(const std::string& path) {
     std::ifstream f(path);
     if (!f) { std::cerr << "Ne mogu da otvorim " << path << "\n"; std::exit(1); }
     std::stringstream ss; ss << f.rdbuf();
     return ss.str();
 }
 
-static GLuint compile(GLenum type, const char* path) {
+static GLuint compile(GLenum type, const char* file) {
+    std::string path = std::string(RG_SHADER_DIR) + "/" + file;
     std::string src = readFile(path);
     const char* c = src.c_str();
     GLuint s = glCreateShader(type);
