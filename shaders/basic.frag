@@ -23,12 +23,18 @@ uniform vec4  uTitleBox;     // (cx, cy, polusirina, polovisina)
 uniform vec4  uBtnBox;
 uniform float uBtnHover;
 
+uniform float uWinT;    // sekunde od pobede, -1 dok nivo nije resen
+
 float cross2(vec2 a, vec2 b) { return a.x * b.y - a.y * b.x; }
 
 float distSeg(vec2 p, vec2 a, vec2 b) {
     vec2 pa = p - a, ba = b - a;
     float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     return length(pa - ba * h);
+}
+
+float hash(vec2 p) {    // pseudoslucajan broj iz koordinata
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
 void main() {
@@ -71,6 +77,19 @@ void main() {
 
     col = 1.0 - exp(-col);        // tone mapping
     col *= 1.0 - uDim;            // zatamni scenu kad je nivo resen
+
+        // efekat pobede: talasi koji se sire iz svake mete
+    if (uWinT >= 0.0) {
+        for (int i = 0; i < uTargetCount; i++) {
+            float d    = length(p - uTarget[i].xy);                  // rastojanje od mete
+            float R    = 1.4 * uWinT;                                // poluprecnik talasa raste sa vremenom
+            float band = 1.0 - smoothstep(0.0, 0.12, abs(d - R));    // pojas oko ivice talasa
+            float wave = 0.5 + 0.5 * sin(70.0 * (d - R));            // sinusni talasi
+            float sparkle = 0.75 + 0.25 * hash(floor(p * 90.0 + floor(uWinT * 15.0)));  // sum
+            float fade = exp(-1.1 * uWinT);                          // slabi tokom vremena
+            col += uTargetCol[i] * band * wave * sparkle * fade * 1.3;
+        }
+    }
 
     // naslov
     if (uTitleN > 0) {

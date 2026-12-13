@@ -328,6 +328,7 @@ int main() {
     GLint locTitleB = glGetUniformLocation(prog, "uTitleBox");
     GLint locBtnB   = glGetUniformLocation(prog, "uBtnBox");
     GLint locHover  = glGetUniformLocation(prog, "uBtnHover");
+    GLint locWinT   = glGetUniformLocation(prog, "uWinT");
     GLint locCAsp   = glGetUniformLocation(cprog, "uAspect");
     GLint locCScale = glGetUniformLocation(cprog, "uScale");
 
@@ -560,6 +561,7 @@ int main() {
         glUniform4f(locTitleB, titleBox_c.x, titleBox_c.y, titleHW, titleHH);
         glUniform4f(locBtnB, btnC.x, btnC.y, btnHW, btnHH);
         glUniform1f(locHover, overBtn ? 1.0f : 0.0f);
+        glUniform1f(locWinT, solved ? (float)(now - solvedAt) : -1.0f);
         glBindVertexArray(vao);
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
