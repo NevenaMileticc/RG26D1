@@ -11,8 +11,16 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glfw)
 
-add_executable(game src/main.cpp extern/glad/src/glad.c)
-target_include_directories(game PRIVATE extern/glad/include)
+add_executable(game
+  src/main.cpp
+  src/gl_utils.cpp
+  src/optics.cpp
+  src/levels.cpp
+  src/generator.cpp
+  src/text.cpp
+  src/confetti.cpp
+  extern/glad/src/glad.c)
+target_include_directories(game PRIVATE src extern/glad/include)
 target_link_libraries(game PRIVATE glfw)
 
 # shaderi se kopiraju pored izvrsnog fajla
