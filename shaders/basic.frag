@@ -23,6 +23,7 @@ uniform vec4  uTitleBox;     // (cx, cy, polusirina, polovisina)
 uniform vec4  uBtnBox;
 uniform float uBtnHover;
 uniform float uWinT;         // sekunde od pobede, -1 dok nivo nije resen
+uniform float uTime;         // vreme u sekundama (treperenje zvezda)
 
 float hash(vec2 p) {          // pseudoslucajan broj iz koordinata (sum)
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -39,6 +40,19 @@ float distSeg(vec2 p, vec2 a, vec2 b) {
 void main() {
     vec2 p = vec2(uv.x * uAspect, uv.y);
     vec3 col = vec3(0.02, 0.02, 0.05);
+
+    // zvezde u pozadini: svet je podeljen na celije, a svaka celija ima ili nema jednu zvezdu
+    vec2 cell = floor(p * 40.0);                 // 40 celija po jedinici sveta
+    vec2 f    = fract(p * 40.0);                 // polozaj piksela unutar celije [0,1]
+    float h   = hash(cell);                      // pseudoslucajan broj za ovu celiju
+    if (h > 0.93) {                              // oko 7% celija ima zvezdu
+        vec2 starPos = vec2(hash(cell + 17.0), hash(cell + 43.0));        // gde je zvezda u celiji
+        float shape  = 1.0 - smoothstep(0.0, 0.18, length(f - starPos));  // sitna tacka sa mekom ivicom
+        float speed  = 0.6 + 1.6 * hash(cell + 5.0);                      // svaka zvezda trepti svojom brzinom
+        float twinkle = 0.8 + 0.2 * sin(uTime * speed + 40.0 * h);        // blago treperenje (80% do 100%)
+        float bright  = 0.15 + 0.35 * hash(cell + 71.0);                  // neke zvezde su svetlije
+        col += vec3(0.8, 0.85, 1.0) * shape * bright * twinkle;
+    }
 
     for (int i = 0; i < uSegCount; i++) {
         float d = distSeg(p, uSeg[i].xy, uSeg[i].zw);
